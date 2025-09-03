@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-montserrat font-semibold text-primary bg-[#0F0F0F];
+  }
+}
+
+@layer components {
+  .container {
+    @apply max-w-[1100px] mx-auto px-4;
+  }
+  .scrollbar-hidden {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
