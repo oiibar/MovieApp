@@ -8,16 +8,15 @@ import useDebounce from "@/hooks/useDebounce";
 export function useTVShows(initialTVShows: TVShowListResult) {
     const [query, setQuery] = useState("");
     const [page, setPage] = useState(1);
-    const [tvShowsToDisplay, setTVShowsToDisplay] = useState<TVShowListResult>(
-        initialTVShows || []
-    );
+    const [tvShowsToDisplay, setTVShowsToDisplay] = useState<TVShowListResult>(initialTVShows || []);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-
     const debouncedQuery = useDebounce(query, 300);
     const router = useRouter();
 
     useEffect(() => {
+        if (!debouncedQuery.trim() && page < 1) return;
+
         const fetchTVShows = async () => {
             setIsLoading(true);
             setError(null);
@@ -30,7 +29,6 @@ export function useTVShows(initialTVShows: TVShowListResult) {
                 } else {
                     results = await searchTVShows(debouncedQuery, page);
                 }
-
                 setTVShowsToDisplay(results);
             } catch {
                 setError("An error occurred while fetching TV shows.");

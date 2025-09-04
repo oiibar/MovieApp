@@ -11,12 +11,11 @@ export function useMovies(initialMovies: MovieListResult) {
     const [moviesToDisplay, setMoviesToDisplay] = useState<MovieListResult>(initialMovies || []);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
-
     const debouncedQuery = useDebounce(query, 500);
     const router = useRouter();
 
     useEffect(() => {
-        if (!debouncedQuery.trim() && page === 1) return;
+        if (!debouncedQuery.trim() && page < 1) return;
 
         const fetchMovies = async () => {
             setIsLoading(true);
@@ -24,7 +23,8 @@ export function useMovies(initialMovies: MovieListResult) {
 
             try {
                 let results: MovieListResult;
-                if (!debouncedQuery) {
+
+                if (!debouncedQuery.trim()) {
                     results = await fetchTrendingMovies(page);
                 } else {
                     results = await searchMovies(debouncedQuery, page);
