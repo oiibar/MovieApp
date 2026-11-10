@@ -4,15 +4,16 @@ import React from "react";
 const SearchForm = ({
     query,
     onChange,
-    onSubmit
+    label = "Search",
 }: {
-    query: string,
+    query: string;
     onChange: (value: string) => void;
-    onSubmit: (e: React.FormEvent) => void;
+    label?: string;
 }) => (
-    <form className="flex gap-1" onSubmit={onSubmit}>
+    // Results update as the user types; submitting only prevents a page reload.
+    <form className="flex gap-1" role="search" onSubmit={(e) => e.preventDefault()}>
         <label htmlFor="search" className="sr-only">
-            Search movies
+            {label}
         </label>
         <Input
             id="search"

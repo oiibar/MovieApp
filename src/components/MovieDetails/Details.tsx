@@ -1,45 +1,49 @@
 import React from "react";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { FaStar } from "react-icons/fa";
 import { Movie } from "@/api/types";
+import { tmdbImage } from "@/api/tmdbClient";
+import Poster from "@/components/Shared/Poster";
+
 interface Props {
     movie: Movie;
 }
 
-const MovieDetails: React.FC<Props> = ({movie}) => {
+const Details: React.FC<Props> = ({ movie }) => {
     const formattedDate = movie.release_date
-        ? format(new Date(movie.release_date), "MMM d, yyyy")
+        ? format(parseISO(movie.release_date), "MMM d, yyyy")
         : "Unknown date";
+    const backdrop = tmdbImage(movie.backdrop_path, "original");
+    const genres = movie.genres?.map((genre) => genre.name).join(", ");
 
     return (
         <div
-            className="relative w-full h-screen bg-cover bg-center"
-            style={{
-                backgroundImage: `url(https://image.tmdb.org/t/p/original/${movie.backdrop_path})`,
-            }}
+            className="relative w-full min-h-screen bg-cover bg-center"
+            style={backdrop ? { backgroundImage: `url(${backdrop})` } : undefined}
         >
-            <div className="absolute inset-0 bg-black opacity-80"></div>
-            <div className="container pb-28 pt-48 flex flex-col gap-20 justify-center items-center relative z-10">
-                <section className="flex gap-4 p-2 bg-opacity-80 rounded-lg shadow-lg items-center">
-                    <img
-                        src={`https://image.tmdb.org/t/p/w200/${movie.poster_path}`}
-                        className="rounded-2xl h-96 w-full object-cover hidden md:block"
+            <div className="absolute inset-0 bg-black opacity-80" />
+            <div className="container pb-28 pt-48 flex justify-center items-center relative z-10">
+                <section className="flex gap-8 p-2 items-center">
+                    <Poster
+                        path={movie.poster_path}
                         alt={movie.title}
+                        width={256}
+                        height={384}
+                        priority
+                        className="rounded-2xl hidden md:block flex-shrink-0"
                     />
                     <div className="flex flex-col gap-6 max-w-lg">
-                        <h2 className="text-5xl font-bold">{movie.title}</h2>
-                        <div className="text-sm flex gap-4 items-center">
+                        <h1 className="text-4xl md:text-5xl font-bold">{movie.title}</h1>
+                        <div className="text-sm flex flex-wrap gap-4 items-center">
                             <p>{formattedDate}</p>
-                            <div className="text-sm">
-                                {movie.genres.map((genre) => genre.name).join(", ")}
-                            </div>
+                            {genres && <p>{genres}</p>}
                             <p className="flex items-center gap-1">
-                                <FaStar className="text-amber-300" />
-                                {Math.round(movie.vote_average * 10) / 10}/10
+                                <FaStar className="text-amber-300" aria-hidden />
+                                {movie.vote_average.toFixed(1)}/10
                             </p>
                         </div>
                         <p className="text-sm">
-                            {movie.overview || "No overview available"}
+                            {movie.overview || "No overview available."}
                         </p>
                     </div>
                 </section>
@@ -48,4 +52,4 @@ const MovieDetails: React.FC<Props> = ({movie}) => {
     );
 };
 
-export default MovieDetails;
+export default Details;

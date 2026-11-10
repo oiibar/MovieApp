@@ -4,71 +4,63 @@ export interface Genres {
 }
 
 export interface Movie {
-  genres: Genres[];
+  genres?: Genres[];
   id: number;
   overview: string;
-  poster_path: string;
+  poster_path: string | null;
   release_date: string;
   title: string;
   vote_average: number;
-  backdrop_path: string;
+  backdrop_path: string | null;
 }
-
-export type MovieListResult = {
-    movies: Movie[];
-    page: number;
-    total_pages: number;
-    total_results: number;
-};
-
-export type TVShowListResult = {
-    tvShows: TVShow[];
-    page: number;
-    total_pages: number;
-    total_results: number;
-};
 
 export interface TVShow {
   id: number;
   name: string;
   overview: string;
   first_air_date: string;
-  poster_path: string;
-  backdrop_path: string;
+  poster_path: string | null;
+  backdrop_path: string | null;
   vote_average: number;
-  genres: Genres[];
+  genres?: Genres[];
+}
+
+interface PaginatedResult {
+  page: number;
+  total_pages: number;
+  total_results: number;
+}
+
+export interface MovieListResult extends PaginatedResult {
+  movies: Movie[];
+}
+
+export interface TVShowListResult extends PaginatedResult {
+  tvShows: TVShow[];
+}
+
+export interface Video {
+  id: string;
+  key: string;
+  name: string;
+  site: string;
+  type: string;
+  published_at: string;
 }
 
 export interface MovieVideo {
   id: number;
-  results: {
-    id: string;
-    key: string;
-    name: string;
-    published_at: string;
-  }[];
+  results: Video[];
 }
 
-export interface TVShowVideo {
-  id: number;
-  results: {
-    id: string;
-    key: string;
-    name: string;
-    published_at: string;
-  }[];
-}
+export type TVShowVideo = MovieVideo;
 
-export interface MoviesResponse {
-  page: number;
+export interface MoviesResponse extends PaginatedResult {
   results: Movie[];
-  total_pages: number;
-  total_results: number;
 }
 
-export interface TVShowResponse {
-  page: number;
+export interface TVShowResponse extends PaginatedResult {
   results: TVShow[];
-  total_pages: number;
-  total_results: number;
 }
+
+export type MediaType = "movies" | "tvshows";

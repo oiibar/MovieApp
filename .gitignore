@@ -34,3 +34,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# env files (use .env.example as template)
+.env
+
+# IDE
+.idea/
+.vscode/

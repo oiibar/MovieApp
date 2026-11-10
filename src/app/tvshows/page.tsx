@@ -1,12 +1,13 @@
-import React from "react";
+import type { Metadata } from "next";
 import { fetchTrendingTVShows } from "@/api/tvShows";
-import dynamic from "next/dynamic";
-const TVShows = dynamic(() => import("@/components/TVShowPage/TVShows"));
+import TVShows from "@/components/TVShowPage/TVShows";
 
-const MoviesPage: React.FC = async () => {
+export const metadata: Metadata = { title: "TV Shows" };
+
+const TVShowsPage = async () => {
   const trendingTVShows = await fetchTrendingTVShows(1);
 
   return <TVShows trendingTVShows={trendingTVShows} />;
 };
 
-export default MoviesPage;
+export default TVShowsPage;

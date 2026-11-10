@@ -8,18 +8,18 @@ interface InputProps {
 const Input: React.FC<InputProps> = ({
   placeholder = "Enter text",
   value,
-    id,
+  id,
   onChange,
 }) => {
   return (
     <input
-        id={id}
-      type="text"
+      id={id}
+      type="search"
       placeholder={placeholder}
       value={value}
       onChange={onChange}
-      autoFocus
-      className="placeholder:text-[#303030] bg-[#000000] py-1 px-3 rounded-full focus:border-none"
+      autoComplete="off"
+      className="w-72 max-w-full placeholder:text-[#606060] bg-black border border-[#303030] py-2 px-4 rounded-full outline-none focus:border-orange"
     />
   );
 };

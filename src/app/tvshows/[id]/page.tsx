@@ -1,13 +1,12 @@
-import React from "react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import {
   fetchSimilarTVShows,
   fetchTVShowDetails,
   fetchTVShowVideo,
 } from "@/api/tvShows";
-import dynamic from "next/dynamic";
-const TVShowDetails = dynamic(
-  () => import("@/components/TVShowDetails/TVShowDetails")
-);
+import { isNotFound } from "@/api/tmdbClient";
+import TVShowDetails from "@/components/TVShowDetails/TVShowDetails";
 
 interface Params {
   params: {
@@ -15,15 +14,35 @@ interface Params {
   };
 }
 
-const SeriesPage: React.FC<Params> = async ({ params }) => {
-  const { id } = params;
+const parseId = (id: string) => {
   const tvShowId = Number(id);
+  if (!Number.isInteger(tvShowId) || tvShowId <= 0) notFound();
+  return tvShowId;
+};
 
-    const [tvShow, tvShowVideo, similarTVShows] = await Promise.all([
-        fetchTVShowDetails(tvShowId),
-        fetchTVShowVideo(tvShowId),
-        fetchSimilarTVShows(tvShowId),
-    ]);
+const getTVShow = async (tvShowId: number) => {
+  try {
+    return await fetchTVShowDetails(tvShowId);
+  } catch (error) {
+    if (isNotFound(error)) notFound();
+    throw error;
+  }
+};
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const tvShow = await getTVShow(parseId(params.id));
+  return { title: tvShow.name, description: tvShow.overview };
+}
+
+const TVShowPage = async ({ params }: Params) => {
+  const tvShowId = parseId(params.id);
+
+  // Resolve details first so an unknown id renders 404 instead of failing on related requests.
+  const tvShow = await getTVShow(tvShowId);
+  const [tvShowVideo, similarTVShows] = await Promise.all([
+    fetchTVShowVideo(tvShowId),
+    fetchSimilarTVShows(tvShowId),
+  ]);
 
   return (
     <TVShowDetails
@@ -34,4 +53,4 @@ const SeriesPage: React.FC<Params> = async ({ params }) => {
   );
 };
 
-export default SeriesPage;
+export default TVShowPage;

@@ -17,12 +17,12 @@ const TVShowDetails: React.FC<Props> = ({
 }) => {
 
   return (
-    <main>
+    <>
       <Header className="absolute top-0 left-0 right-0 z-50 bg-transparent" />
       <Details tvShow={tvShow} />
       <Similar similarTVShows={similarTVShows} />
       <Trailers tvShowVideo={tvShowVideo} />
-    </main>
+    </>
   );
 };
 
